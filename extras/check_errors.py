@@ -1,6 +1,4 @@
 """Show what two common failures look like in a Daytona sandbox."""
-import time
-
 from daytona import Daytona
 from daytona.v0 import CreateSandboxFromSnapshotParams
 
@@ -8,26 +6,28 @@ REPO = "https://github.com/payammasood-ship-it/testmu-embody-daytona-demo"
 
 daytona = Daytona()
 sandbox = daytona.v0.create(CreateSandboxFromSnapshotParams(snapshot="playwright-noble"))
-print("sandbox", sandbox.id)
 
 
-def attempt(title, cmd, cwd=None, timeout=None):
-    print(f"\n== {title}")
-    t = time.monotonic()
-    try:
-        r = sandbox.process.exec(cmd, cwd=cwd, timeout=timeout)
-        print(f"exit {r.exit_code}  {r.result.strip()}")
-    except Exception as e:
-        print(f"{type(e).__name__}: {e}")
-    print(f"took {time.monotonic() - t:.1f} s")
+def run(cmd, cwd=None):
+    return sandbox.process.exec(cmd, cwd=cwd, timeout=600)
 
 
 try:
-    attempt("clone", f"git clone {REPO} demo", timeout=600)
-    attempt("npm ci, no timeout passed", "npm ci", cwd="demo")
-    attempt("a 20 second command, no timeout passed", "sleep 20 && echo finished")
-    attempt("a site that may not be on the essential services list",
-            "curl -sS -m 20 -o /dev/null -w '%{http_code}' https://brewly-demo.vercel.app", timeout=60)
+    print("setting up...")
+    run(f"git clone {REPO} demo")
+    run("npm ci", cwd="demo")
+
+    print("\n== 1. Playwright 1.65.0 in the repo, 1.66.0 in the image")
+    run("npm install -D @playwright/test@1.65.0", cwd="demo")
+    r = run("npx playwright test --project=webkit --reporter=line -x", cwd="demo")
+    print("exit", r.exit_code)
+    print("\n".join(l.strip() for l in r.result.splitlines()
+                    if "Executable" in l or l.strip().endswith("failed")))
+
+    print("\n== 2. A site that isn't on the essential services list")
+    r = run("curl -sS -m 20 -o /dev/null https://brewly-demo.vercel.app")
+    print("exit", r.exit_code)
+    print(r.result.strip())
 finally:
     sandbox.delete()
     print("\ndeleted", sandbox.id)
