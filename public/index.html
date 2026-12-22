@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Brewly local</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: .5rem 0; border-bottom: 1px solid #ddd; }
+    button { padding: .4rem .8rem; }
+    #cart { margin-top: 1.5rem; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <h1>Brewly local</h1>
+  <p>This store runs on localhost of the machine the tests run on.</p>
+  <ul id="menu"></ul>
+  <p id="cart">Cart: <span data-testid="cart-count">0</span> items, total <span data-testid="cart-total">$0.00</span></p>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

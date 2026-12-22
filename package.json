@@ -1,0 +1,17 @@
+{
+  "name": "testmu-embody-daytona-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo repo: the same Playwright WebKit project in a Daytona sandbox on Linux and on a Mac leased from TestMu Embody Agent Cloud. A small Node app, Vitest unit tests and Playwright tests that start the app on localhost.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test:unit": "vitest run --reporter=dot",
+    "test:webkit": "playwright test --project=webkit --reporter=line"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "vitest": "5.1.2"
+  },
+  "license": "MIT"
+}
