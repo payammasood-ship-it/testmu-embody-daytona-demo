@@ -20,6 +20,17 @@ python run_webkit.py
 
 `extras/time_webkit.py` times five runs. `extras/check_errors.py` shows two common failures.
 
+## What a run costs
+
+```bash
+python cost.py               # the arithmetic, no account needed
+python run_webkit_safe.py    # the same job, deleted even when a command throws
+python extras/check_idle.py  # about 16 minutes: shows when a forgotten sandbox stops
+python extras/mac_price.py   # read only: Mac prices for your organization
+```
+
+Rates were read from daytona.io/pricing and daytona.com/pricing on 24 December 2026. Check them before you rely on the output.
+
 ## On a TestMu Embody Mac
 
 ```bash
