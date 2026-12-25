@@ -38,10 +38,11 @@ python3 extras/cost_e2b.py       # the arithmetic, no account needed
 npm i --no-save e2b@2.68.0       # needs Node 22.19 or newer
 export E2B_API_KEY=e2b_...
 node extras/check_e2b.mjs        # what is inside E2B's default sandbox
+node extras/build_e2b_template.mjs  # once: Node 24, same size and price
 node extras/e2b_vitest.mjs       # one Vitest run, timed and priced
 ```
 
-`extras/time_e2b_vitest.mjs` times five runs. `extras/check_e2b_fail.mjs` shows a failing test with and without the catch. `extras/check_e2b_idle.mjs` shows how long a sandbox lives without a kill call. `extras/build_e2b_template.mjs` is only needed if `check_e2b.mjs` says STOP.
+`extras/time_e2b_vitest.mjs` times five runs. `extras/check_e2b_fail.mjs` shows a failing test with and without the catch. `extras/check_e2b_idle.mjs` shows how long a sandbox lives without a kill call. E2B's default sandbox has Node 20 and Vitest 5 needs 22.12 or newer, so build the template first. Before the other scripts, run `export E2B_TEMPLATE=vitest-node24`.
 
 Rates were read from e2b.dev/pricing and testmuai.com/embody/ on 25 December 2026.
 

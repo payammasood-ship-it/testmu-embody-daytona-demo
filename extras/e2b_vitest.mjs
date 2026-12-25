@@ -1,11 +1,11 @@
 // e2b_vitest.mjs: one Vitest run in an E2B sandbox, timed and priced
 import { Sandbox, CommandExitError } from 'e2b'
 
-const RATE = 0.00003025 // base template, 2 vCPU + 0.5 GiB, $ per second (e2b.dev/pricing, 25 Dec 2026)
+const RATE = 0.00003025 // same size as E2B base, 2 vCPU + 0.5 GiB, $ per second (e2b.dev/pricing, 25 Dec 2026)
 const REPO = 'https://github.com/payammasood-ship-it/testmu-embody-daytona-demo'
 
 const t0 = Date.now()
-const sandbox = await Sandbox.create({ timeoutMs: 10 * 60_000 })
+const sandbox = await Sandbox.create('vitest-node24', { timeoutMs: 10 * 60_000 })
 const tReady = Date.now()
 console.log(`create ${((tReady - t0) / 1000).toFixed(1)} s`)
 
