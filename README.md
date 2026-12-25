@@ -31,6 +31,20 @@ python extras/mac_price.py   # read only: Mac prices for your organization
 
 Rates were read from daytona.io/pricing and daytona.com/pricing on 24 December 2026. Check them before you rely on the output.
 
+## The same unit tests priced on E2B and TestMu Embody
+
+```bash
+python3 extras/cost_e2b.py       # the arithmetic, no account needed
+npm i --no-save e2b@2.68.0       # needs Node 22.19 or newer
+export E2B_API_KEY=e2b_...
+node extras/check_e2b.mjs        # what is inside E2B's default sandbox
+node extras/e2b_vitest.mjs       # one Vitest run, timed and priced
+```
+
+`extras/time_e2b_vitest.mjs` times five runs. `extras/check_e2b_fail.mjs` shows a failing test with and without the catch. `extras/check_e2b_idle.mjs` shows how long a sandbox lives without a kill call. `extras/build_e2b_template.mjs` is only needed if `check_e2b.mjs` says STOP.
+
+Rates were read from e2b.dev/pricing and testmuai.com/embody/ on 25 December 2026.
+
 ## On a TestMu Embody Mac
 
 ```bash
