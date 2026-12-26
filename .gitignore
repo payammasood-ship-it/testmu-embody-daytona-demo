@@ -4,3 +4,4 @@ playwright-report/
 .venv/
 __pycache__/
 .env
+.mcp.json

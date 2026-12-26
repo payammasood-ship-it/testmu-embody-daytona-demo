@@ -58,7 +58,9 @@ sbx run --name demo-tests claude     # in this folder
 
 Then ask Claude Code, inside the sandbox:
 
-> Run npm ci, then npx vitest run --reporter=dot and show me the summary. Then run npx playwright install --with-deps chromium and npx playwright test --project=chromium --reporter=line, and show me the summary.
+> Install Node.js 24 from nodejs.org in this sandbox. Run npm ci, then npx vitest run --reporter=dot and show me the summary. Then run npx playwright install --with-deps chromium and npx playwright test --project=chromium --reporter=line, and show me the summary.
+
+The default Claude sandbox had no Node.js on 26 December 2026, and Vitest 5 needs 22.12 or newer.
 
 If a download is blocked, `sbx policy log demo-tests` names the host, and `sbx policy allow network <host>` lets it through. Playwright 1.66.0 downloads Chromium from cdn.playwright.dev.
 
