@@ -5,7 +5,7 @@ One Playwright WebKit project, run two ways: in a Daytona sandbox on Linux, and 
 The app is a small store that runs on http://localhost:3000. Playwright starts it through the `webServer` block in `playwright.config.ts`, on whichever machine runs the tests, so the tests never open an outside site.
 
 - `unit/`: 8 Vitest tests
-- `e2e/`: 4 Playwright tests, `webkit` project
+- `e2e/`: 4 Playwright tests, `chromium` and `webkit` projects
 - Playwright is pinned to 1.66.0 to match the Docker image tag in `snapshot.py`
 
 ## In a Daytona sandbox (Linux)
@@ -45,6 +45,24 @@ node extras/e2b_vitest.mjs       # one Vitest run, timed and priced
 `extras/time_e2b_vitest.mjs` times five runs. `extras/check_e2b_fail.mjs` shows a failing test with and without the catch. `extras/check_e2b_idle.mjs` shows how long a sandbox lives without a kill call. E2B's default sandbox has Node 20 and Vitest 5 needs 22.12 or newer, so build the template first. Before the other scripts, run `export E2B_TEMPLATE=vitest-node24`.
 
 Rates were read from e2b.dev/pricing and testmuai.com/embody/ on 25 December 2026.
+
+## In a Docker Sandbox (Linux microVM on your computer)
+
+Needs the `sbx` CLI: https://docs.docker.com/sandboxes-cli/install/
+
+```bash
+sbx login
+sbx policy init balanced
+sbx run --name demo-tests claude     # in this folder
+```
+
+Then ask Claude Code, inside the sandbox:
+
+> Run npm ci, then npx vitest run --reporter=dot and show me the summary. Then run npx playwright install --with-deps chromium and npx playwright test --project=chromium --reporter=line, and show me the summary.
+
+If a download is blocked, `sbx policy log demo-tests` names the host, and `sbx policy allow network <host>` lets it through. Playwright 1.66.0 downloads Chromium from cdn.playwright.dev.
+
+`extras/check_docker.sh` prints what is inside the sandbox. `extras/time_docker.sh` times five runs of each job. Both run on your computer and take the sandbox name.
 
 ## On a TestMu Embody Mac
 
