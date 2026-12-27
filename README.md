@@ -66,6 +66,44 @@ If a download is blocked, `sbx policy log demo-tests` names the host, and `sbx p
 
 `extras/check_docker.sh` prints what is inside the sandbox. `extras/time_docker.sh` times five runs of each job. Both run on your computer and take the sandbox name.
 
+## In a Firecracker microVM
+
+Needs a Linux host with `/dev/kvm`. On an Apple silicon Mac (M3 or newer, macOS 15 or newer), a Linux VM with nested virtualization gives you one:
+
+```bash
+brew install lima
+limactl start --name=fc-host --vm-type=vz --nested-virt --cpus=4 --memory=6 --mount-none --containerd=none template:ubuntu-24.04
+limactl shell --workdir / fc-host
+```
+
+On the Linux host:
+
+```bash
+sudo apt-get update && sudo apt-get install -y git jq acl curl wget squashfs-tools nftables
+sudo mkdir -p /srv/microvm && sudo chown "$USER" /srv/microvm
+sudo git clone https://github.com/payammasood-ship-it/testmu-embody-daytona-demo /srv/demo-repo
+cd /srv/demo-repo/extras
+sudo setfacl -m u:${USER}:rw /dev/kvm
+bash fc_boot.sh check
+bash fc_boot.sh files
+bash fc_boot.sh fire      # terminal 1, leave it open
+bash fc_boot.sh start     # terminal 2
+bash fc_boot.sh ssh       # terminal 2
+```
+
+Inside the microVM:
+
+```bash
+bash fc_guest.sh
+cd demo && npm ci
+npx playwright install --with-deps webkit
+npx playwright test --project=webkit --reporter=line
+```
+
+Type `reboot` inside the microVM to stop it, then run `bash fc_boot.sh clean` on the host.
+
+The commands follow Firecracker's [getting-started guide](https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md) with two changes for the browser: an 8 GB disk (the guide uses 1 GB) and 2048 MiB of memory (the guide uses 1024). `extras/fc_time.sh` times five full runs, each on a clean disk. This setup is for demos. For production, Firecracker's docs say to use the jailer.
+
 ## On a TestMu Embody Mac
 
 ```bash
