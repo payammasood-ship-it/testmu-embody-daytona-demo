@@ -102,7 +102,7 @@ npx playwright test --project=webkit --reporter=line
 
 Type `reboot` inside the microVM to stop it, then run `bash fc_boot.sh clean` on the host.
 
-The commands follow Firecracker's [getting-started guide](https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md) with two changes for the browser: an 8 GB disk (the guide uses 1 GB) and 2048 MiB of memory (the guide uses 1024). `extras/fc_time.sh` times five full runs, each on a clean disk. This setup is for demos. For production, Firecracker's docs say to use the jailer.
+The commands follow Firecracker's [getting-started guide](https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md) with three changes for the browser: an 8 GB disk (the guide uses 1 GB), 2048 MiB of memory (the guide uses 1024), and [2 MB huge pages](https://github.com/firecracker-microvm/firecracker/blob/main/docs/hugepages.md) for that memory (the guide leaves them off). `extras/fc_time.sh` times five boots, each from a clean disk, then npm ci and the WebKit install once and the tests five times. This setup is for demos. For production, Firecracker's docs say to use the jailer.
 
 ## On a TestMu Embody Mac
 

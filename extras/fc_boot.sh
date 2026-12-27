@@ -2,7 +2,7 @@
 # Boots one Firecracker microVM on a Linux host with KVM.
 # Commands follow Firecracker's getting-started guide:
 # https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md
-# Two changes for the browser are marked CHANGE. For demos only: production needs the jailer.
+# Three changes for the browser are marked CHANGE. For demos only: production needs the jailer.
 #
 #   bash fc_boot.sh check    can this host run Firecracker?
 #   bash fc_boot.sh files    download the kernel, the Ubuntu disk and Firecracker (once)
@@ -19,6 +19,7 @@ PCI_FLAG="${PCI_FLAG---enable-pci}"     # optional in the guide; run with PCI_FL
 TAP_DEV="tap0"; TAP_IP="172.16.0.1"; GUEST_IP="172.16.0.2"; MASK_SHORT="/30"
 FC_MAC="06:00:AC:10:00:02"
 ARCH="$(uname -m)"
+HUGE_POOL="${HUGE_POOL:-/proc/sys/vm/nr_hugepages}"; MEMINFO="${MEMINFO:-/proc/meminfo}"
 
 die() { echo "STOP: $*" >&2; exit 1; }
 workdir() { [ -d "$FC_DIR" ] || die "$FC_DIR does not exist"; cd "$FC_DIR"; }
@@ -137,13 +138,29 @@ net_up() {
   echo "Network: $TAP_DEV to $iface"
 }
 
+# 2048 MiB of guest memory needs 1024 free pages of 2 MiB on the host.
+# https://github.com/firecracker-microvm/firecracker/blob/main/docs/hugepages.md
+huge_pool() {
+  local free
+  free="$(awk '/HugePages_Free/ {print $2}' "$MEMINFO")"
+  if [ "${free:-0}" -lt 1024 ]; then
+    echo 1100 | sudo tee "$HUGE_POOL" >/dev/null
+    free="$(awk '/HugePages_Free/ {print $2}' "$MEMINFO")"
+  fi
+  [ "${free:-0}" -ge 1024 ] || die "only ${free:-0} huge pages free, 1024 needed. Restart the Linux host and try again"
+  echo "Huge pages: $free free"
+}
+
 configure() {
   workdir
   local kernel rootfs
   kernel="$(newest 'vmlinux-*')"; rootfs="${ROOTFS:-$(newest '*.ext4')}"
   if [ -z "$kernel" ] || [ -z "$rootfs" ]; then die "run first: files"; fi
   net_up
-  put /machine-config '{"vcpu_count": 2, "mem_size_mib": 2048}'    # CHANGE 2: the guide uses 1024
+  huge_pool
+  # CHANGE 2: 2048 MiB of memory, the guide uses 1024
+  # CHANGE 3: 2M huge pages, the guide leaves them off
+  put /machine-config '{"vcpu_count": 2, "mem_size_mib": 2048, "huge_pages": "2M"}'
   put /boot-source "{\"kernel_image_path\": \"$kernel\", \"boot_args\": \"console=ttyS0 reboot=k panic=1\"}"
   put /drives/rootfs "{\"drive_id\": \"rootfs\", \"path_on_host\": \"$rootfs\", \"is_root_device\": true, \"is_read_only\": false}"
   put /network-interfaces/net1 "{\"iface_id\": \"net1\", \"guest_mac\": \"$FC_MAC\", \"host_dev_name\": \"$TAP_DEV\"}"
