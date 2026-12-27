@@ -11,6 +11,9 @@ setup() {
   grep PRETTY_NAME /etc/os-release
   # Keep the image's own config files, so apt never stops to ask about /etc/sysctl.conf
   echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };' > /etc/apt/apt.conf.d/90keep-config
+  # Firecracker's image ships without its package records, so installs never refresh the
+  # library list (ldconfig) and Playwright reports installed libraries as missing. Refresh it each time.
+  echo 'DPkg::Post-Invoke { "ldconfig"; };' >> /etc/apt/apt.conf.d/90keep-config
   # And no package questions, also in the commands you type after this script
   echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
   apt-get update -q
